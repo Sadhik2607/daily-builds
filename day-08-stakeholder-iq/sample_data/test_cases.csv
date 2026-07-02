@@ -1,0 +1,17 @@
+test_id,title,req_id,status,type,last_run
+TC-001,SSO login with valid credentials,REQ-001,Passed,Functional,2026-06-28
+TC-002,SSO login with invalid credentials,REQ-001,Passed,Functional,2026-06-28
+TC-003,SSO session timeout handling,REQ-001,Passed,Functional,2026-06-28
+TC-004,Dashboard load time under normal load,REQ-002,Failed,Performance,2026-06-29
+TC-005,Dashboard load time under peak load,REQ-002,Not Run,Performance,
+TC-006,Export dashboard report to CSV,REQ-003,Passed,Functional,2026-06-27
+TC-007,Export filtered results to CSV,REQ-003,Passed,Functional,2026-06-27
+TC-008,RBAC admin role permissions,REQ-004,Passed,Security,2026-06-25
+TC-009,RBAC read-only role restrictions,REQ-004,Passed,Security,2026-06-25
+TC-010,RBAC privilege escalation attempt,REQ-004,Passed,Security,2026-06-25
+TC-011,API rate limit enforcement,REQ-009,Passed,Security,2026-06-26
+TC-012,API rate limit header response,REQ-009,Passed,Security,2026-06-26
+TC-013,Encryption at rest verification,REQ-010,Passed,Security,2026-06-24
+TC-014,PII field encryption check,REQ-010,Passed,Security,2026-06-24
+TC-015,Multi-tenant data isolation,REQ-011,Failed,Architecture,2026-06-30
+TC-016,Tenant A cannot read Tenant B data,REQ-011,Passed,Security,2026-06-30

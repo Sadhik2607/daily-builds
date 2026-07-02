@@ -1,0 +1,12 @@
+story_id,title,req_id,sprint,story_points,status,assignee
+US-001,As a user I can log in with my corporate SSO credentials,REQ-001,Sprint 2,5,Done,Alice Chen
+US-002,As a user I am redirected to SSO on first login,REQ-001,Sprint 2,3,Done,Alice Chen
+US-003,As a PM I need the dashboard to load in under 2 seconds,REQ-002,Sprint 3,8,In Progress,Bob Kumar
+US-004,As a user I can download any table as CSV,REQ-003,Sprint 2,3,Done,Carol Smith
+US-005,As an admin I can assign roles to team members,REQ-004,Sprint 2,5,Done,David Lee
+US-006,As a security officer I need a full audit trail,REQ-005,Sprint 4,5,To Do,
+US-007,As a user I can use the app on my phone,REQ-006,Sprint 3,3,In Progress,Eve Torres
+US-008,As an admin I can bulk import contacts from CSV,REQ-007,Sprint 4,8,To Do,
+US-009,As an API consumer I get 429 responses when rate limited,REQ-009,Sprint 2,3,Done,Frank Zhou
+US-010,As a security officer I can verify data is encrypted at rest,REQ-010,Sprint 2,2,Done,Alice Chen
+US-011,As a tenant admin I see only my tenant data,REQ-011,Sprint 3,8,In Progress,Bob Kumar

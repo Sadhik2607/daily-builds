@@ -1,0 +1,13 @@
+req_id,title,priority,category,status,description
+REQ-001,User Authentication via SSO,High,Security,Implemented,System shall authenticate all users via corporate SSO provider
+REQ-002,Dashboard Load Time Under 2s,High,Performance,In Progress,The main dashboard shall load within 2 seconds for 95th percentile users
+REQ-003,Export Reports to CSV,Medium,Reporting,Implemented,Users shall be able to export any tabular report to CSV format
+REQ-004,Role-Based Access Control,High,Security,Implemented,System shall enforce RBAC with at least 5 distinct permission levels
+REQ-005,Audit Log Retention,Medium,Compliance,Planned,All user actions shall be logged and retained for 90 days
+REQ-006,Mobile Responsive UI,Low,UX,In Progress,All pages shall render correctly on screen widths 375px and above
+REQ-007,Bulk Data Import,Medium,Data,Planned,Admins shall be able to import up to 10000 records via CSV upload
+REQ-008,Real-Time Notifications,Medium,UX,Planned,Users shall receive in-app notifications within 5 seconds of trigger events
+REQ-009,API Rate Limiting,High,Security,Implemented,API endpoints shall enforce 1000 requests per minute per API key
+REQ-010,Data Encryption at Rest,High,Security,Implemented,All PII data shall be encrypted using AES-256 at rest
+REQ-011,Multi-Tenancy Support,High,Architecture,In Progress,System shall support isolated tenant environments sharing the same infrastructure
+REQ-012,Automated Backup,Medium,Reliability,Planned,Database backups shall run every 6 hours with 30-day retention
