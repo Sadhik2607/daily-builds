@@ -1,0 +1,240 @@
+{
+  "kpi": {
+    "project": "StakeholderIQ Demo",
+    "generated_at": "2026-07-02 07:00 UTC",
+    "total_requirements": 12,
+    "implemented": 5,
+    "in_progress": 3,
+    "planned": 4,
+    "deferred": 0,
+    "total_tests": 16,
+    "tests_passed": 13,
+    "tests_failed": 2,
+    "tests_not_run": 1,
+    "total_stories": 11,
+    "stories_done": 6,
+    "stories_in_progress": 3,
+    "stories_todo": 2,
+    "coverage_pct": 58.3,
+    "pass_rate_pct": 81.2,
+    "implementation_pct": 41.7,
+    "orphaned_requirements": 5,
+    "high_priority_orphaned": 0,
+    "risk_score": 26,
+    "sprint": "Sprint 3"
+  },
+  "rtm_entries": [
+    {
+      "req_id": "REQ-001",
+      "req_title": "User Authentication via SSO",
+      "priority": "High",
+      "category": "Security",
+      "status": "Implemented",
+      "linked_stories": [
+        "US-001",
+        "US-002"
+      ],
+      "linked_tests": [
+        "TC-001",
+        "TC-002",
+        "TC-003"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 100.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-002",
+      "req_title": "Dashboard Load Time Under 2s",
+      "priority": "High",
+      "category": "Performance",
+      "status": "In Progress",
+      "linked_stories": [
+        "US-003"
+      ],
+      "linked_tests": [
+        "TC-004",
+        "TC-005"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": false,
+      "risk_flag": true
+    },
+    {
+      "req_id": "REQ-003",
+      "req_title": "Export Reports to CSV",
+      "priority": "Medium",
+      "category": "Reporting",
+      "status": "Implemented",
+      "linked_stories": [
+        "US-004"
+      ],
+      "linked_tests": [
+        "TC-006",
+        "TC-007"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 100.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-004",
+      "req_title": "Role-Based Access Control",
+      "priority": "High",
+      "category": "Security",
+      "status": "Implemented",
+      "linked_stories": [
+        "US-005"
+      ],
+      "linked_tests": [
+        "TC-008",
+        "TC-009",
+        "TC-010"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 100.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-005",
+      "req_title": "Audit Log Retention",
+      "priority": "Medium",
+      "category": "Compliance",
+      "status": "Planned",
+      "linked_stories": [
+        "US-006"
+      ],
+      "linked_tests": [],
+      "coverage_pct": 0.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": true,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-006",
+      "req_title": "Mobile Responsive UI",
+      "priority": "Low",
+      "category": "UX",
+      "status": "In Progress",
+      "linked_stories": [
+        "US-007"
+      ],
+      "linked_tests": [],
+      "coverage_pct": 0.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": true,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-007",
+      "req_title": "Bulk Data Import",
+      "priority": "Medium",
+      "category": "Data",
+      "status": "Planned",
+      "linked_stories": [
+        "US-008"
+      ],
+      "linked_tests": [],
+      "coverage_pct": 0.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": true,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-008",
+      "req_title": "Real-Time Notifications",
+      "priority": "Medium",
+      "category": "UX",
+      "status": "Planned",
+      "linked_stories": [],
+      "linked_tests": [],
+      "coverage_pct": 0.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": true,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-009",
+      "req_title": "API Rate Limiting",
+      "priority": "High",
+      "category": "Security",
+      "status": "Implemented",
+      "linked_stories": [
+        "US-009"
+      ],
+      "linked_tests": [
+        "TC-011",
+        "TC-012"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 100.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-010",
+      "req_title": "Data Encryption at Rest",
+      "priority": "High",
+      "category": "Security",
+      "status": "Implemented",
+      "linked_stories": [
+        "US-010"
+      ],
+      "linked_tests": [
+        "TC-013",
+        "TC-014"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 100.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-011",
+      "req_title": "Multi-Tenancy Support",
+      "priority": "High",
+      "category": "Architecture",
+      "status": "In Progress",
+      "linked_stories": [
+        "US-011"
+      ],
+      "linked_tests": [
+        "TC-015",
+        "TC-016"
+      ],
+      "coverage_pct": 100.0,
+      "pass_rate_pct": 50.0,
+      "orphaned": false,
+      "risk_flag": false
+    },
+    {
+      "req_id": "REQ-012",
+      "req_title": "Automated Backup",
+      "priority": "Medium",
+      "category": "Reliability",
+      "status": "Planned",
+      "linked_stories": [],
+      "linked_tests": [],
+      "coverage_pct": 0.0,
+      "pass_rate_pct": 0.0,
+      "orphaned": true,
+      "risk_flag": false
+    }
+  ],
+  "gaps": {
+    "orphaned_requirements": [
+      "REQ-005",
+      "REQ-006",
+      "REQ-007",
+      "REQ-008",
+      "REQ-012"
+    ],
+    "risk_flagged": [
+      "REQ-002"
+    ]
+  }
+}

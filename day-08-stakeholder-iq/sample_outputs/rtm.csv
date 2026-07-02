@@ -1,0 +1,13 @@
+req_id,req_title,priority,category,req_status,linked_stories,linked_tests,test_count,coverage_%,pass_rate_%,orphaned,risk_flag
+REQ-001,User Authentication via SSO,High,Security,Implemented,US-001|US-002,TC-001|TC-002|TC-003,3,100.0,100.0,NO,NO
+REQ-002,Dashboard Load Time Under 2s,High,Performance,In Progress,US-003,TC-004|TC-005,2,100.0,0.0,NO,YES
+REQ-003,Export Reports to CSV,Medium,Reporting,Implemented,US-004,TC-006|TC-007,2,100.0,100.0,NO,NO
+REQ-004,Role-Based Access Control,High,Security,Implemented,US-005,TC-008|TC-009|TC-010,3,100.0,100.0,NO,NO
+REQ-005,Audit Log Retention,Medium,Compliance,Planned,US-006,,0,0.0,0.0,YES,NO
+REQ-006,Mobile Responsive UI,Low,UX,In Progress,US-007,,0,0.0,0.0,YES,NO
+REQ-007,Bulk Data Import,Medium,Data,Planned,US-008,,0,0.0,0.0,YES,NO
+REQ-008,Real-Time Notifications,Medium,UX,Planned,,,0,0.0,0.0,YES,NO
+REQ-009,API Rate Limiting,High,Security,Implemented,US-009,TC-011|TC-012,2,100.0,100.0,NO,NO
+REQ-010,Data Encryption at Rest,High,Security,Implemented,US-010,TC-013|TC-014,2,100.0,100.0,NO,NO
+REQ-011,Multi-Tenancy Support,High,Architecture,In Progress,US-011,TC-015|TC-016,2,100.0,50.0,NO,NO
+REQ-012,Automated Backup,Medium,Reliability,Planned,,,0,0.0,0.0,YES,NO

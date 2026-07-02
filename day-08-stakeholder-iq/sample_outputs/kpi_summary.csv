@@ -1,0 +1,23 @@
+metric,value
+project,StakeholderIQ Demo
+generated_at,2026-07-02 07:00 UTC
+total_requirements,12
+implemented,5
+in_progress,3
+planned,4
+deferred,0
+implementation_%,41.7
+total_tests,16
+tests_passed,13
+tests_failed,2
+tests_not_run,1
+test_pass_rate_%,81.2
+total_stories,11
+stories_done,6
+stories_in_progress,3
+stories_todo,2
+coverage_%,58.3
+orphaned_requirements,5
+high_priority_orphaned,0
+risk_score,26
+risk_level,Low
