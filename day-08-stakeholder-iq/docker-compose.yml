@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  stakeholder-iq:
+    build: .
+    image: stakeholder-iq:latest
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+      - ./output:/app/output
+    environment:
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+    command:
+      - analyze
+      - --requirements
+      - sample_data/requirements.csv
+      - --tests
+      - sample_data/test_cases.csv
+      - --stories
+      - sample_data/user_stories.csv
+      - --output
+      - /app/output
+      - --formats
+      - excel,html,csv,json
+      - --min-coverage
+      - "80"
