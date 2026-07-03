@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iacguard"
+version = "1.0.0"
+description = "Terraform (AWS/Azure) security misconfiguration scanner producing SARIF, JSON, HTML, and CSV reports"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Sadhik Ahamed" }]
+dependencies = [
+  "python-hcl2==4.3.5",
+]
+
+[project.scripts]
+iacguard = "iacguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+iacguard-reports/
+sample_outputs/
+.git/
