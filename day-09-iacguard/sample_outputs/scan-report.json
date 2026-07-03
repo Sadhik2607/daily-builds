@@ -1,0 +1,380 @@
+{
+  "tool": "iacguard",
+  "generated_at": "2026-07-03T22:19:49.550888+00:00",
+  "files_scanned": 6,
+  "resources_scanned": 10,
+  "duration_seconds": 0.009,
+  "summary": {
+    "CRITICAL": 6,
+    "HIGH": 7,
+    "MEDIUM": 4,
+    "LOW": 9
+  },
+  "passed": false,
+  "findings": [
+    {
+      "rule_id": "IACG-AZ-002",
+      "severity": "CRITICAL",
+      "title": "Azure storage account allows public blob access",
+      "description": "allow_nested_items_to_be_public is true, permitting anonymous container/blob access.",
+      "resource_type": "azurerm_storage_account",
+      "resource_name": "demo_sa",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf",
+      "line": 3,
+      "remediation": "Set allow_nested_items_to_be_public = false.",
+      "references": [
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent"
+      ]
+    },
+    {
+      "rule_id": "IACG-AZ-003",
+      "severity": "CRITICAL",
+      "title": "Network Security Group rule allows unrestricted inbound access",
+      "description": "A security_rule has direction=Inbound, access=Allow and source_address_prefix \"*\" or \"0.0.0.0/0\", exposing the subnet/NIC to the entire internet.",
+      "resource_type": "azurerm_network_security_group",
+      "resource_name": "demo_nsg",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf",
+      "line": 13,
+      "remediation": "Scope source_address_prefix to known CIDR ranges or a Service Tag.",
+      "references": [
+        "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+      ]
+    },
+    {
+      "rule_id": "IACG-RDS-001",
+      "severity": "CRITICAL",
+      "title": "RDS instance is publicly accessible",
+      "description": "publicly_accessible = true exposes the database endpoint to the internet.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Set publicly_accessible = false and access the DB through a private subnet/VPN/bastion.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-001",
+      "severity": "CRITICAL",
+      "title": "Hardcoded credential-like value in resource configuration",
+      "description": "An attribute whose name suggests a password, secret, API key, or token contains a literal string value instead of a variable, secret manager reference, or data source.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Move the value to a Terraform variable marked sensitive = true, or reference a secrets manager (AWS Secrets Manager, Azure Key Vault, HashiCorp Vault).",
+      "references": [
+        "https://developer.hashicorp.com/terraform/language/values/variables#suppressing-values-in-cli-output"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-001",
+      "severity": "CRITICAL",
+      "title": "S3 bucket ACL grants public access",
+      "description": "The bucket's 'acl' attribute is set to 'public-read', 'public-read-write', or a similarly permissive value, exposing objects to anyone on the internet.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "public_reports",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 3,
+      "remediation": "Set acl = \"private\" and use aws_s3_bucket_public_access_block to block public ACLs/policies explicitly.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-SG-001",
+      "severity": "CRITICAL",
+      "title": "Security group allows unrestricted ingress on all ports",
+      "description": "An ingress rule permits traffic from 0.0.0.0/0 (or ::/0) across a wide port range or all ports, exposing every service on the instance to the internet.",
+      "resource_type": "aws_security_group",
+      "resource_name": "web_sg",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf",
+      "line": 3,
+      "remediation": "Restrict cidr_blocks to known IP ranges and narrow from_port/to_port.",
+      "references": [
+        "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-AZ-001",
+      "severity": "HIGH",
+      "title": "Azure storage account allows insecure (HTTP) transport",
+      "description": "enable_https_traffic_only is false or unset; data can be sent unencrypted.",
+      "resource_type": "azurerm_storage_account",
+      "resource_name": "demo_sa",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf",
+      "line": 3,
+      "remediation": "Set enable_https_traffic_only = true.",
+      "references": [
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer"
+      ]
+    },
+    {
+      "rule_id": "IACG-EBS-001",
+      "severity": "HIGH",
+      "title": "EBS volume is not encrypted",
+      "description": "encrypted is false or unset on this EBS volume; data at rest is unencrypted.",
+      "resource_type": "aws_ebs_volume",
+      "resource_name": "data_volume",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf",
+      "line": 3,
+      "remediation": "Set encrypted = true (and optionally kms_key_id) on the volume.",
+      "references": [
+        "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-RDS-002",
+      "severity": "HIGH",
+      "title": "RDS instance storage is not encrypted",
+      "description": "storage_encrypted is false or unset; data at rest is unencrypted.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Set storage_encrypted = true (and optionally kms_key_id) at creation time.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-002",
+      "severity": "HIGH",
+      "title": "S3 bucket has no server-side encryption configured",
+      "description": "No 'server_side_encryption_configuration' block (or aws_s3_bucket_server_side_encryption_configuration resource) was found for this bucket, so data at rest is unencrypted.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "public_reports",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 3,
+      "remediation": "Add a server_side_encryption_configuration block using AES256 or aws:kms.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-002",
+      "severity": "HIGH",
+      "title": "S3 bucket has no server-side encryption configured",
+      "description": "No 'server_side_encryption_configuration' block (or aws_s3_bucket_server_side_encryption_configuration resource) was found for this bucket, so data at rest is unencrypted.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "customer_uploads",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 8,
+      "remediation": "Add a server_side_encryption_configuration block using AES256 or aws:kms.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-SG-002",
+      "severity": "HIGH",
+      "title": "Security group exposes a sensitive admin port to the internet",
+      "description": "An ingress rule opens a well-known administrative or database port (SSH/RDP/MySQL/PostgreSQL/Redis/etc.) to 0.0.0.0/0, a top cause of breach in cloud environments. Exposed ports: 22/SSH, 3389/RDP, 3306/MySQL, 5432/PostgreSQL, 1433/MSSQL, 6379/Redis, 27017/MongoDB, 9200/Elasticsearch.",
+      "resource_type": "aws_security_group",
+      "resource_name": "web_sg",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf",
+      "line": 3,
+      "remediation": "Limit access to a bastion host, VPN CIDR, or a Security Group reference.",
+      "references": [
+        "https://owasp.org/www-project-cloud-security/"
+      ]
+    },
+    {
+      "rule_id": "IACG-SG-002",
+      "severity": "HIGH",
+      "title": "Security group exposes a sensitive admin port to the internet",
+      "description": "An ingress rule opens a well-known administrative or database port (SSH/RDP/MySQL/PostgreSQL/Redis/etc.) to 0.0.0.0/0, a top cause of breach in cloud environments. Exposed ports: 22/SSH.",
+      "resource_type": "aws_security_group",
+      "resource_name": "web_sg",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf",
+      "line": 3,
+      "remediation": "Limit access to a bastion host, VPN CIDR, or a Security Group reference.",
+      "references": [
+        "https://owasp.org/www-project-cloud-security/"
+      ]
+    },
+    {
+      "rule_id": "IACG-EC2-001",
+      "severity": "MEDIUM",
+      "title": "EC2 instance auto-assigns a public IP",
+      "description": "associate_public_ip_address = true on an instance directly exposes it to the internet.",
+      "resource_type": "aws_instance",
+      "resource_name": "bastion",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf",
+      "line": 9,
+      "remediation": "Set associate_public_ip_address = false and use a NAT gateway/load balancer instead.",
+      "references": [
+        "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-RDS-003",
+      "severity": "MEDIUM",
+      "title": "RDS backup retention is disabled or too short",
+      "description": "backup_retention_period is 0 or missing; automated backups are effectively off.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Set backup_retention_period to at least 7 (days).",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-003",
+      "severity": "MEDIUM",
+      "title": "S3 bucket versioning is not enabled",
+      "description": "Versioning protects against accidental deletion/overwrite and is required for reliable ransomware/rollback recovery.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "public_reports",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 3,
+      "remediation": "Add a versioning { enabled = true } block.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-003",
+      "severity": "MEDIUM",
+      "title": "S3 bucket versioning is not enabled",
+      "description": "Versioning protects against accidental deletion/overwrite and is required for reliable ransomware/rollback recovery.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "customer_uploads",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 8,
+      "remediation": "Add a versioning { enabled = true } block.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_ebs_volume",
+      "resource_name": "data_volume",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf",
+      "line": 3,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_instance",
+      "resource_name": "bastion",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf",
+      "line": 9,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-RDS-004",
+      "severity": "LOW",
+      "title": "RDS deletion protection is disabled",
+      "description": "deletion_protection is false or unset; the DB can be deleted with a single API call.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Set deletion_protection = true for production databases.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_db_instance",
+      "resource_name": "orders_db",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf",
+      "line": 3,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-004",
+      "severity": "LOW",
+      "title": "S3 bucket access logging is not configured",
+      "description": "No 'logging' block found; access logs aid incident investigation.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "public_reports",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 3,
+      "remediation": "Add a logging { target_bucket = ... target_prefix = ... } block.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "public_reports",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 3,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-S3-004",
+      "severity": "LOW",
+      "title": "S3 bucket access logging is not configured",
+      "description": "No 'logging' block found; access logs aid incident investigation.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "customer_uploads",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 8,
+      "remediation": "Add a logging { target_bucket = ... target_prefix = ... } block.",
+      "references": [
+        "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "customer_uploads",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf",
+      "line": 8,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    },
+    {
+      "rule_id": "IACG-GEN-002",
+      "severity": "LOW",
+      "title": "Resource is missing a 'tags' block",
+      "description": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership.",
+      "resource_type": "aws_security_group",
+      "resource_name": "web_sg",
+      "file": "/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf",
+      "line": 3,
+      "remediation": "Add a tags block with at minimum Environment, Owner, and Project keys.",
+      "references": [
+        "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html"
+      ]
+    }
+  ]
+}

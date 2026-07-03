@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>IaCGuard Scan Report</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background:#0b0f14; color:#e6edf3; margin:0; padding:32px; }
+  h1 { margin-bottom:4px; }
+  .meta { color:#8b949e; margin-bottom:24px; }
+  .summary { display:flex; gap:12px; margin-bottom:24px; flex-wrap: wrap; }
+  .pill { padding:10px 16px; border-radius:8px; font-weight:600; }
+  table { width:100%; border-collapse: collapse; background:#161b22; border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #30363d; font-size:14px; }
+  th { background:#21262d; }
+  .sev { padding:3px 10px; border-radius:6px; color:white; font-weight:700; font-size:12px; }
+  .status-pass { color:#3fb950; font-weight:700; }
+  .status-fail { color:#f85149; font-weight:700; }
+  code { background:#21262d; padding:2px 6px; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>IaCGuard Security Scan Report</h1>
+<div class="meta">Generated 2026-07-03 22:19 UTC &middot; 6 file(s) &middot; 10 resource(s) &middot; 0.009s &middot;
+  Build status: <span class="status-fail">FAIL</span></div>
+<div class="summary">
+<div class="pill" style="background:#7f1d1d">CRITICAL: 6</div><div class="pill" style="background:#b91c1c">HIGH: 7</div><div class="pill" style="background:#b45309">MEDIUM: 4</div><div class="pill" style="background:#0e7490">LOW: 9</div>
+</div>
+<table>
+<tr><th>Severity</th><th>Rule</th><th>Title</th><th>Resource</th><th>Location</th><th>Remediation</th></tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-AZ-002</code></td>
+<td>Azure storage account allows public blob access</td>
+<td><code>azurerm_storage_account.demo_sa</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:3</td>
+<td>Set allow_nested_items_to_be_public = false.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-AZ-003</code></td>
+<td>Network Security Group rule allows unrestricted inbound access</td>
+<td><code>azurerm_network_security_group.demo_nsg</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:13</td>
+<td>Scope source_address_prefix to known CIDR ranges or a Service Tag.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-RDS-001</code></td>
+<td>RDS instance is publicly accessible</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Set publicly_accessible = false and access the DB through a private subnet/VPN/bastion.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-GEN-001</code></td>
+<td>Hardcoded credential-like value in resource configuration</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Move the value to a Terraform variable marked sensitive = true, or reference a secrets manager (AWS Secrets Manager, Azure Key Vault, HashiCorp Vault).</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-S3-001</code></td>
+<td>S3 bucket ACL grants public access</td>
+<td><code>aws_s3_bucket.public_reports</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3</td>
+<td>Set acl = &quot;private&quot; and use aws_s3_bucket_public_access_block to block public ACLs/policies explicitly.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#7f1d1d">CRITICAL</span></td>
+<td><code>IACG-SG-001</code></td>
+<td>Security group allows unrestricted ingress on all ports</td>
+<td><code>aws_security_group.web_sg</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3</td>
+<td>Restrict cidr_blocks to known IP ranges and narrow from_port/to_port.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-AZ-001</code></td>
+<td>Azure storage account allows insecure (HTTP) transport</td>
+<td><code>azurerm_storage_account.demo_sa</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:3</td>
+<td>Set enable_https_traffic_only = true.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-EBS-001</code></td>
+<td>EBS volume is not encrypted</td>
+<td><code>aws_ebs_volume.data_volume</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:3</td>
+<td>Set encrypted = true (and optionally kms_key_id) on the volume.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-RDS-002</code></td>
+<td>RDS instance storage is not encrypted</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Set storage_encrypted = true (and optionally kms_key_id) at creation time.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-S3-002</code></td>
+<td>S3 bucket has no server-side encryption configured</td>
+<td><code>aws_s3_bucket.public_reports</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3</td>
+<td>Add a server_side_encryption_configuration block using AES256 or aws:kms.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-S3-002</code></td>
+<td>S3 bucket has no server-side encryption configured</td>
+<td><code>aws_s3_bucket.customer_uploads</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8</td>
+<td>Add a server_side_encryption_configuration block using AES256 or aws:kms.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-SG-002</code></td>
+<td>Security group exposes a sensitive admin port to the internet</td>
+<td><code>aws_security_group.web_sg</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3</td>
+<td>Limit access to a bastion host, VPN CIDR, or a Security Group reference.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b91c1c">HIGH</span></td>
+<td><code>IACG-SG-002</code></td>
+<td>Security group exposes a sensitive admin port to the internet</td>
+<td><code>aws_security_group.web_sg</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3</td>
+<td>Limit access to a bastion host, VPN CIDR, or a Security Group reference.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b45309">MEDIUM</span></td>
+<td><code>IACG-EC2-001</code></td>
+<td>EC2 instance auto-assigns a public IP</td>
+<td><code>aws_instance.bastion</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:9</td>
+<td>Set associate_public_ip_address = false and use a NAT gateway/load balancer instead.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b45309">MEDIUM</span></td>
+<td><code>IACG-RDS-003</code></td>
+<td>RDS backup retention is disabled or too short</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Set backup_retention_period to at least 7 (days).</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b45309">MEDIUM</span></td>
+<td><code>IACG-S3-003</code></td>
+<td>S3 bucket versioning is not enabled</td>
+<td><code>aws_s3_bucket.public_reports</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3</td>
+<td>Add a versioning { enabled = true } block.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#b45309">MEDIUM</span></td>
+<td><code>IACG-S3-003</code></td>
+<td>S3 bucket versioning is not enabled</td>
+<td><code>aws_s3_bucket.customer_uploads</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8</td>
+<td>Add a versioning { enabled = true } block.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_ebs_volume.data_volume</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:3</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_instance.bastion</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:9</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-RDS-004</code></td>
+<td>RDS deletion protection is disabled</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Set deletion_protection = true for production databases.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_db_instance.orders_db</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-S3-004</code></td>
+<td>S3 bucket access logging is not configured</td>
+<td><code>aws_s3_bucket.public_reports</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3</td>
+<td>Add a logging { target_bucket = ... target_prefix = ... } block.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_s3_bucket.public_reports</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-S3-004</code></td>
+<td>S3 bucket access logging is not configured</td>
+<td><code>aws_s3_bucket.customer_uploads</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8</td>
+<td>Add a logging { target_bucket = ... target_prefix = ... } block.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_s3_bucket.customer_uploads</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+<tr>
+<td><span class="sev" style="background:#0e7490">LOW</span></td>
+<td><code>IACG-GEN-002</code></td>
+<td>Resource is missing a &#x27;tags&#x27; block</td>
+<td><code>aws_security_group.web_sg</code></td>
+<td>/sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3</td>
+<td>Add a tags block with at minimum Environment, Owner, and Project keys.</td>
+</tr>
+</table>
+</body>
+</html>

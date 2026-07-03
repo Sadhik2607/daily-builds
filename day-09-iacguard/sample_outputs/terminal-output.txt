@@ -1,0 +1,140 @@
+[1mIaCGuard - Infrastructure-as-Code Security Scan[0m
+Files scanned: 6   Resources scanned: 10   Duration: 0.009s
+------------------------------------------------------------------------
+[CRITICAL] IACG-AZ-002  Azure storage account allows public blob access
+  resource: azurerm_storage_account.demo_sa
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:3
+  fix:      Set allow_nested_items_to_be_public = false.
+
+[CRITICAL] IACG-AZ-003  Network Security Group rule allows unrestricted inbound access
+  resource: azurerm_network_security_group.demo_nsg
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:13
+  fix:      Scope source_address_prefix to known CIDR ranges or a Service Tag.
+
+[CRITICAL] IACG-RDS-001  RDS instance is publicly accessible
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Set publicly_accessible = false and access the DB through a private subnet/VPN/bastion.
+
+[CRITICAL] IACG-GEN-001  Hardcoded credential-like value in resource configuration
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Move the value to a Terraform variable marked sensitive = true, or reference a secrets manager (AWS Secrets Manager, Azure Key Vault, HashiCorp Vault).
+
+[CRITICAL] IACG-S3-001  S3 bucket ACL grants public access
+  resource: aws_s3_bucket.public_reports
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3
+  fix:      Set acl = "private" and use aws_s3_bucket_public_access_block to block public ACLs/policies explicitly.
+
+[CRITICAL] IACG-SG-001  Security group allows unrestricted ingress on all ports
+  resource: aws_security_group.web_sg
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3
+  fix:      Restrict cidr_blocks to known IP ranges and narrow from_port/to_port.
+
+[HIGH] IACG-AZ-001  Azure storage account allows insecure (HTTP) transport
+  resource: azurerm_storage_account.demo_sa
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/azure.tf:3
+  fix:      Set enable_https_traffic_only = true.
+
+[HIGH] IACG-EBS-001  EBS volume is not encrypted
+  resource: aws_ebs_volume.data_volume
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:3
+  fix:      Set encrypted = true (and optionally kms_key_id) on the volume.
+
+[HIGH] IACG-RDS-002  RDS instance storage is not encrypted
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Set storage_encrypted = true (and optionally kms_key_id) at creation time.
+
+[HIGH] IACG-S3-002  S3 bucket has no server-side encryption configured
+  resource: aws_s3_bucket.public_reports
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3
+  fix:      Add a server_side_encryption_configuration block using AES256 or aws:kms.
+
+[HIGH] IACG-S3-002  S3 bucket has no server-side encryption configured
+  resource: aws_s3_bucket.customer_uploads
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8
+  fix:      Add a server_side_encryption_configuration block using AES256 or aws:kms.
+
+[HIGH] IACG-SG-002  Security group exposes a sensitive admin port to the internet
+  resource: aws_security_group.web_sg
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3
+  fix:      Limit access to a bastion host, VPN CIDR, or a Security Group reference.
+
+[HIGH] IACG-SG-002  Security group exposes a sensitive admin port to the internet
+  resource: aws_security_group.web_sg
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3
+  fix:      Limit access to a bastion host, VPN CIDR, or a Security Group reference.
+
+[MEDIUM] IACG-EC2-001  EC2 instance auto-assigns a public IP
+  resource: aws_instance.bastion
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:9
+  fix:      Set associate_public_ip_address = false and use a NAT gateway/load balancer instead.
+
+[MEDIUM] IACG-RDS-003  RDS backup retention is disabled or too short
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Set backup_retention_period to at least 7 (days).
+
+[MEDIUM] IACG-S3-003  S3 bucket versioning is not enabled
+  resource: aws_s3_bucket.public_reports
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3
+  fix:      Add a versioning { enabled = true } block.
+
+[MEDIUM] IACG-S3-003  S3 bucket versioning is not enabled
+  resource: aws_s3_bucket.customer_uploads
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8
+  fix:      Add a versioning { enabled = true } block.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_ebs_volume.data_volume
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:3
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_instance.bastion
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/ebs.tf:9
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+[LOW] IACG-RDS-004  RDS deletion protection is disabled
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Set deletion_protection = true for production databases.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_db_instance.orders_db
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/rds.tf:3
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+[LOW] IACG-S3-004  S3 bucket access logging is not configured
+  resource: aws_s3_bucket.public_reports
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3
+  fix:      Add a logging { target_bucket = ... target_prefix = ... } block.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_s3_bucket.public_reports
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:3
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+[LOW] IACG-S3-004  S3 bucket access logging is not configured
+  resource: aws_s3_bucket.customer_uploads
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8
+  fix:      Add a logging { target_bucket = ... target_prefix = ... } block.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_s3_bucket.customer_uploads
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/s3.tf:8
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+[LOW] IACG-GEN-002  Resource is missing a 'tags' block
+  resource: aws_security_group.web_sg
+  location: /sessions/eloquent-kind-cerf/mnt/outputs/daily-builds/day-09-iacguard/samples/vulnerable/security_group.tf:3
+  fix:      Add a tags block with at minimum Environment, Owner, and Project keys.
+
+------------------------------------------------------------------------
+Summary -> CRITICAL: 6  HIGH: 7  MEDIUM: 4  LOW: 9
+Build status: FAIL
+wrote sample_outputs/scan-report.json
+wrote sample_outputs/scan-report.sarif
+wrote sample_outputs/scan-report.html
+wrote sample_outputs/scan-report.csv

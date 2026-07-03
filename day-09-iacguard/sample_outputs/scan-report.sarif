@@ -1,0 +1,853 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "IaCGuard",
+          "informationUri": "https://github.com/Sadhik2607/daily-builds",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "IACG-AZ-002",
+              "name": "Azurestorageaccountallowspublicblobaccess",
+              "shortDescription": {
+                "text": "Azure storage account allows public blob access"
+              },
+              "fullDescription": {
+                "text": "allow_nested_items_to_be_public is true, permitting anonymous container/blob access."
+              },
+              "help": {
+                "text": "Set allow_nested_items_to_be_public = false."
+              },
+              "helpUri": "https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-AZ-003",
+              "name": "NetworkSecurityGroupruleallowsunrestrictedinboundaccess",
+              "shortDescription": {
+                "text": "Network Security Group rule allows unrestricted inbound access"
+              },
+              "fullDescription": {
+                "text": "A security_rule has direction=Inbound, access=Allow and source_address_prefix \"*\" or \"0.0.0.0/0\", exposing the subnet/NIC to the entire internet."
+              },
+              "help": {
+                "text": "Scope source_address_prefix to known CIDR ranges or a Service Tag."
+              },
+              "helpUri": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-RDS-001",
+              "name": "RDSinstanceispubliclyaccessible",
+              "shortDescription": {
+                "text": "RDS instance is publicly accessible"
+              },
+              "fullDescription": {
+                "text": "publicly_accessible = true exposes the database endpoint to the internet."
+              },
+              "help": {
+                "text": "Set publicly_accessible = false and access the DB through a private subnet/VPN/bastion."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.html",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-GEN-001",
+              "name": "Hardcodedcredential-likevalueinresourceconfiguration",
+              "shortDescription": {
+                "text": "Hardcoded credential-like value in resource configuration"
+              },
+              "fullDescription": {
+                "text": "An attribute whose name suggests a password, secret, API key, or token contains a literal string value instead of a variable, secret manager reference, or data source."
+              },
+              "help": {
+                "text": "Move the value to a Terraform variable marked sensitive = true, or reference a secrets manager (AWS Secrets Manager, Azure Key Vault, HashiCorp Vault)."
+              },
+              "helpUri": "https://developer.hashicorp.com/terraform/language/values/variables#suppressing-values-in-cli-output",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-S3-001",
+              "name": "S3bucketACLgrantspublicaccess",
+              "shortDescription": {
+                "text": "S3 bucket ACL grants public access"
+              },
+              "fullDescription": {
+                "text": "The bucket's 'acl' attribute is set to 'public-read', 'public-read-write', or a similarly permissive value, exposing objects to anyone on the internet."
+              },
+              "help": {
+                "text": "Set acl = \"private\" and use aws_s3_bucket_public_access_block to block public ACLs/policies explicitly."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-SG-001",
+              "name": "Securitygroupallowsunrestrictedingressonallports",
+              "shortDescription": {
+                "text": "Security group allows unrestricted ingress on all ports"
+              },
+              "fullDescription": {
+                "text": "An ingress rule permits traffic from 0.0.0.0/0 (or ::/0) across a wide port range or all ports, exposing every service on the instance to the internet."
+              },
+              "help": {
+                "text": "Restrict cidr_blocks to known IP ranges and narrow from_port/to_port."
+              },
+              "helpUri": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_SecurityGroups.html",
+              "properties": {
+                "security-severity": "9.5"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-AZ-001",
+              "name": "Azurestorageaccountallowsinsecure(HTTP)transport",
+              "shortDescription": {
+                "text": "Azure storage account allows insecure (HTTP) transport"
+              },
+              "fullDescription": {
+                "text": "enable_https_traffic_only is false or unset; data can be sent unencrypted."
+              },
+              "help": {
+                "text": "Set enable_https_traffic_only = true."
+              },
+              "helpUri": "https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer",
+              "properties": {
+                "security-severity": "8.0"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-EBS-001",
+              "name": "EBSvolumeisnotencrypted",
+              "shortDescription": {
+                "text": "EBS volume is not encrypted"
+              },
+              "fullDescription": {
+                "text": "encrypted is false or unset on this EBS volume; data at rest is unencrypted."
+              },
+              "help": {
+                "text": "Set encrypted = true (and optionally kms_key_id) on the volume."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html",
+              "properties": {
+                "security-severity": "8.0"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-RDS-002",
+              "name": "RDSinstancestorageisnotencrypted",
+              "shortDescription": {
+                "text": "RDS instance storage is not encrypted"
+              },
+              "fullDescription": {
+                "text": "storage_encrypted is false or unset; data at rest is unencrypted."
+              },
+              "help": {
+                "text": "Set storage_encrypted = true (and optionally kms_key_id) at creation time."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html",
+              "properties": {
+                "security-severity": "8.0"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-S3-002",
+              "name": "S3buckethasnoserver-sideencryptionconfigured",
+              "shortDescription": {
+                "text": "S3 bucket has no server-side encryption configured"
+              },
+              "fullDescription": {
+                "text": "No 'server_side_encryption_configuration' block (or aws_s3_bucket_server_side_encryption_configuration resource) was found for this bucket, so data at rest is unencrypted."
+              },
+              "help": {
+                "text": "Add a server_side_encryption_configuration block using AES256 or aws:kms."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html",
+              "properties": {
+                "security-severity": "8.0"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-SG-002",
+              "name": "Securitygroupexposesasensitiveadminporttotheinternet",
+              "shortDescription": {
+                "text": "Security group exposes a sensitive admin port to the internet"
+              },
+              "fullDescription": {
+                "text": "An ingress rule opens a well-known administrative or database port (SSH/RDP/MySQL/PostgreSQL/Redis/etc.) to 0.0.0.0/0, a top cause of breach in cloud environments. Exposed ports: 22/SSH, 3389/RDP, 3306/MySQL, 5432/PostgreSQL, 1433/MSSQL, 6379/Redis, 27017/MongoDB, 9200/Elasticsearch."
+              },
+              "help": {
+                "text": "Limit access to a bastion host, VPN CIDR, or a Security Group reference."
+              },
+              "helpUri": "https://owasp.org/www-project-cloud-security/",
+              "properties": {
+                "security-severity": "8.0"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "IACG-EC2-001",
+              "name": "EC2instanceauto-assignsapublicIP",
+              "shortDescription": {
+                "text": "EC2 instance auto-assigns a public IP"
+              },
+              "fullDescription": {
+                "text": "associate_public_ip_address = true on an instance directly exposes it to the internet."
+              },
+              "help": {
+                "text": "Set associate_public_ip_address = false and use a NAT gateway/load balancer instead."
+              },
+              "helpUri": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html",
+              "properties": {
+                "security-severity": "5.5"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "IACG-RDS-003",
+              "name": "RDSbackupretentionisdisabledortooshort",
+              "shortDescription": {
+                "text": "RDS backup retention is disabled or too short"
+              },
+              "fullDescription": {
+                "text": "backup_retention_period is 0 or missing; automated backups are effectively off."
+              },
+              "help": {
+                "text": "Set backup_retention_period to at least 7 (days)."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html",
+              "properties": {
+                "security-severity": "5.5"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "IACG-S3-003",
+              "name": "S3bucketversioningisnotenabled",
+              "shortDescription": {
+                "text": "S3 bucket versioning is not enabled"
+              },
+              "fullDescription": {
+                "text": "Versioning protects against accidental deletion/overwrite and is required for reliable ransomware/rollback recovery."
+              },
+              "help": {
+                "text": "Add a versioning { enabled = true } block."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+              "properties": {
+                "security-severity": "5.5"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              }
+            },
+            {
+              "id": "IACG-GEN-002",
+              "name": "Resourceismissinga'tags'block",
+              "shortDescription": {
+                "text": "Resource is missing a 'tags' block"
+              },
+              "fullDescription": {
+                "text": "No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+              },
+              "help": {
+                "text": "Add a tags block with at minimum Environment, Owner, and Project keys."
+              },
+              "helpUri": "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html",
+              "properties": {
+                "security-severity": "3.0"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "IACG-RDS-004",
+              "name": "RDSdeletionprotectionisdisabled",
+              "shortDescription": {
+                "text": "RDS deletion protection is disabled"
+              },
+              "fullDescription": {
+                "text": "deletion_protection is false or unset; the DB can be deleted with a single API call."
+              },
+              "help": {
+                "text": "Set deletion_protection = true for production databases."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html",
+              "properties": {
+                "security-severity": "3.0"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            },
+            {
+              "id": "IACG-S3-004",
+              "name": "S3bucketaccessloggingisnotconfigured",
+              "shortDescription": {
+                "text": "S3 bucket access logging is not configured"
+              },
+              "fullDescription": {
+                "text": "No 'logging' block found; access logs aid incident investigation."
+              },
+              "help": {
+                "text": "Add a logging { target_bucket = ... target_prefix = ... } block."
+              },
+              "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ServerLogs.html",
+              "properties": {
+                "security-severity": "3.0"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "IACG-AZ-002",
+          "level": "error",
+          "message": {
+            "text": "Azure storage account allows public blob access \u2014 resource azurerm_storage_account.demo_sa. allow_nested_items_to_be_public is true, permitting anonymous container/blob access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/azure.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-AZ-003",
+          "level": "error",
+          "message": {
+            "text": "Network Security Group rule allows unrestricted inbound access \u2014 resource azurerm_network_security_group.demo_nsg. A security_rule has direction=Inbound, access=Allow and source_address_prefix \"*\" or \"0.0.0.0/0\", exposing the subnet/NIC to the entire internet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/azure.tf"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-RDS-001",
+          "level": "error",
+          "message": {
+            "text": "RDS instance is publicly accessible \u2014 resource aws_db_instance.orders_db. publicly_accessible = true exposes the database endpoint to the internet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-001",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded credential-like value in resource configuration \u2014 resource aws_db_instance.orders_db. An attribute whose name suggests a password, secret, API key, or token contains a literal string value instead of a variable, secret manager reference, or data source."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-001",
+          "level": "error",
+          "message": {
+            "text": "S3 bucket ACL grants public access \u2014 resource aws_s3_bucket.public_reports. The bucket's 'acl' attribute is set to 'public-read', 'public-read-write', or a similarly permissive value, exposing objects to anyone on the internet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-SG-001",
+          "level": "error",
+          "message": {
+            "text": "Security group allows unrestricted ingress on all ports \u2014 resource aws_security_group.web_sg. An ingress rule permits traffic from 0.0.0.0/0 (or ::/0) across a wide port range or all ports, exposing every service on the instance to the internet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/security_group.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-AZ-001",
+          "level": "error",
+          "message": {
+            "text": "Azure storage account allows insecure (HTTP) transport \u2014 resource azurerm_storage_account.demo_sa. enable_https_traffic_only is false or unset; data can be sent unencrypted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/azure.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-EBS-001",
+          "level": "error",
+          "message": {
+            "text": "EBS volume is not encrypted \u2014 resource aws_ebs_volume.data_volume. encrypted is false or unset on this EBS volume; data at rest is unencrypted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/ebs.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-RDS-002",
+          "level": "error",
+          "message": {
+            "text": "RDS instance storage is not encrypted \u2014 resource aws_db_instance.orders_db. storage_encrypted is false or unset; data at rest is unencrypted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-002",
+          "level": "error",
+          "message": {
+            "text": "S3 bucket has no server-side encryption configured \u2014 resource aws_s3_bucket.public_reports. No 'server_side_encryption_configuration' block (or aws_s3_bucket_server_side_encryption_configuration resource) was found for this bucket, so data at rest is unencrypted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-002",
+          "level": "error",
+          "message": {
+            "text": "S3 bucket has no server-side encryption configured \u2014 resource aws_s3_bucket.customer_uploads. No 'server_side_encryption_configuration' block (or aws_s3_bucket_server_side_encryption_configuration resource) was found for this bucket, so data at rest is unencrypted."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-SG-002",
+          "level": "error",
+          "message": {
+            "text": "Security group exposes a sensitive admin port to the internet \u2014 resource aws_security_group.web_sg. An ingress rule opens a well-known administrative or database port (SSH/RDP/MySQL/PostgreSQL/Redis/etc.) to 0.0.0.0/0, a top cause of breach in cloud environments. Exposed ports: 22/SSH, 3389/RDP, 3306/MySQL, 5432/PostgreSQL, 1433/MSSQL, 6379/Redis, 27017/MongoDB, 9200/Elasticsearch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/security_group.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-SG-002",
+          "level": "error",
+          "message": {
+            "text": "Security group exposes a sensitive admin port to the internet \u2014 resource aws_security_group.web_sg. An ingress rule opens a well-known administrative or database port (SSH/RDP/MySQL/PostgreSQL/Redis/etc.) to 0.0.0.0/0, a top cause of breach in cloud environments. Exposed ports: 22/SSH."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/security_group.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-EC2-001",
+          "level": "warning",
+          "message": {
+            "text": "EC2 instance auto-assigns a public IP \u2014 resource aws_instance.bastion. associate_public_ip_address = true on an instance directly exposes it to the internet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/ebs.tf"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-RDS-003",
+          "level": "warning",
+          "message": {
+            "text": "RDS backup retention is disabled or too short \u2014 resource aws_db_instance.orders_db. backup_retention_period is 0 or missing; automated backups are effectively off."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-003",
+          "level": "warning",
+          "message": {
+            "text": "S3 bucket versioning is not enabled \u2014 resource aws_s3_bucket.public_reports. Versioning protects against accidental deletion/overwrite and is required for reliable ransomware/rollback recovery."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-003",
+          "level": "warning",
+          "message": {
+            "text": "S3 bucket versioning is not enabled \u2014 resource aws_s3_bucket.customer_uploads. Versioning protects against accidental deletion/overwrite and is required for reliable ransomware/rollback recovery."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_ebs_volume.data_volume. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/ebs.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_instance.bastion. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/ebs.tf"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-RDS-004",
+          "level": "note",
+          "message": {
+            "text": "RDS deletion protection is disabled \u2014 resource aws_db_instance.orders_db. deletion_protection is false or unset; the DB can be deleted with a single API call."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_db_instance.orders_db. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/rds.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-004",
+          "level": "note",
+          "message": {
+            "text": "S3 bucket access logging is not configured \u2014 resource aws_s3_bucket.public_reports. No 'logging' block found; access logs aid incident investigation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_s3_bucket.public_reports. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-S3-004",
+          "level": "note",
+          "message": {
+            "text": "S3 bucket access logging is not configured \u2014 resource aws_s3_bucket.customer_uploads. No 'logging' block found; access logs aid incident investigation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_s3_bucket.customer_uploads. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/s3.tf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IACG-GEN-002",
+          "level": "note",
+          "message": {
+            "text": "Resource is missing a 'tags' block \u2014 resource aws_security_group.web_sg. No tags/tags_all attribute found; untagged resources are hard to attribute for cost or ownership."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/vulnerable/security_group.tf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
