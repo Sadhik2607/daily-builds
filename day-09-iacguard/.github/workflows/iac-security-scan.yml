@@ -1,0 +1,59 @@
+name: IaC Security Scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "day-09-iacguard/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "day-09-iacguard/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+defaults:
+  run:
+    working-directory: day-09-iacguard
+
+jobs:
+  scan:
+    name: Scan Terraform with IaCGuard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install IaCGuard
+        run: pip install -e .
+
+      - name: Run scan (vulnerable sample set)
+        run: |
+          iacguard samples/vulnerable \
+            -f terminal -f json -f sarif -f html -f csv \
+            -o iacguard-reports \
+            --fail-on never
+
+      - name: Upload SARIF to GitHub Advanced Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: day-09-iacguard/iacguard-reports/scan-report.sarif
+
+      - name: Upload report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: iacguard-reports
+          path: day-09-iacguard/iacguard-reports/
+
+      - name: Enforce build gate on real infrastructure
+        run: |
+          echo "Re-running with default gate (fails on HIGH/CRITICAL) against samples/secure as a smoke test"
+          iacguard samples/secure --fail-on high
