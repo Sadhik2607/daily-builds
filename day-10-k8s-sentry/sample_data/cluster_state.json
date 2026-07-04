@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-07-05T04:00:00Z",
+  "nodes": [
+    {"name": "aks-nodepool1-vm0", "instance_type": "Standard_D4s_v5", "cpu_allocatable": "4", "memory_allocatable": "16Gi", "conditions": ["Ready"]},
+    {"name": "aks-nodepool1-vm1", "instance_type": "Standard_D4s_v5", "cpu_allocatable": "4", "memory_allocatable": "16Gi", "conditions": ["Ready"]},
+    {"name": "aks-nodepool2-vm0", "instance_type": "Standard_D8s_v5", "cpu_allocatable": "8", "memory_allocatable": "32Gi", "conditions": ["Ready"]}
+  ],
+  "deployments": [
+    {"name": "checkout-api", "namespace": "prod", "desired_replicas": 3, "available_replicas": 3, "strategy": "RollingUpdate"},
+    {"name": "payments-worker", "namespace": "prod", "desired_replicas": 2, "available_replicas": 1, "strategy": "RollingUpdate"},
+    {"name": "legacy-reporting", "namespace": "prod", "desired_replicas": 1, "available_replicas": 1, "strategy": "Recreate"},
+    {"name": "inventory-sync", "namespace": "prod", "desired_replicas": 4, "available_replicas": 4, "strategy": "RollingUpdate"}
+  ],
+  "pvcs": [
+    {"name": "reporting-archive-pvc", "namespace": "prod", "phase": "Bound", "bound_pod": null},
+    {"name": "checkout-cache-pvc", "namespace": "prod", "phase": "Bound", "bound_pod": "checkout-api-7d9c-abc12"}
+  ],
+  "pods": [
+    {
+      "name": "checkout-api-7d9c-abc12", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm0",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "checkout-api", "image": "registry.internal/checkout-api:2.4.1",
+         "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "checkout-api-7d9c-abc13", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm1",
+      "restart_count": 1, "waiting_reason": null,
+      "containers": [
+        {"name": "checkout-api", "image": "registry.internal/checkout-api:2.4.1",
+         "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "checkout-api-7d9c-abc14", "namespace": "prod", "phase": "Running", "node": "aks-nodepool2-vm0",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "checkout-api", "image": "registry.internal/checkout-api:2.4.1",
+         "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "payments-worker-5f7b-xyz01", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm0",
+      "restart_count": 12, "waiting_reason": "CrashLoopBackOff",
+      "containers": [
+        {"name": "payments-worker", "image": "registry.internal/payments-worker:latest",
+         "resources": {"requests": {}, "limits": {}},
+         "liveness_probe": false, "readiness_probe": false}
+      ]
+    },
+    {
+      "name": "legacy-reporting-99f-old01", "namespace": "prod", "phase": "Running", "node": "aks-nodepool2-vm0",
+      "restart_count": 2, "waiting_reason": null,
+      "containers": [
+        {"name": "legacy-reporting", "image": "registry.internal/legacy-reporting:1.0",
+         "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {}},
+         "liveness_probe": false, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "inventory-sync-3a1-w1", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm1",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "inventory-sync", "image": "registry.internal/inventory-sync:3.2.0",
+         "resources": {"requests": {"cpu": "200m", "memory": "256Mi"}, "limits": {"cpu": "400m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "inventory-sync-3a1-w2", "namespace": "prod", "phase": "Running", "node": "aks-nodepool2-vm0",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "inventory-sync", "image": "registry.internal/inventory-sync:3.2.0",
+         "resources": {"requests": {"cpu": "200m", "memory": "256Mi"}, "limits": {"cpu": "400m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "inventory-sync-3a1-w3", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm0",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "inventory-sync", "image": "registry.internal/inventory-sync:3.2.0",
+         "resources": {"requests": {"cpu": "200m", "memory": "256Mi"}, "limits": {"cpu": "400m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    },
+    {
+      "name": "inventory-sync-3a1-w4", "namespace": "prod", "phase": "Running", "node": "aks-nodepool1-vm1",
+      "restart_count": 0, "waiting_reason": null,
+      "containers": [
+        {"name": "inventory-sync", "image": "registry.internal/inventory-sync:3.2.0",
+         "resources": {"requests": {"cpu": "200m", "memory": "256Mi"}, "limits": {"cpu": "400m", "memory": "512Mi"}},
+         "liveness_probe": true, "readiness_probe": true}
+      ]
+    }
+  ]
+}

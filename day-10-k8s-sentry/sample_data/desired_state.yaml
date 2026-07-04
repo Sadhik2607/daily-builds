@@ -1,0 +1,44 @@
+# GitOps desired-state manifest (subset) used by `k8s-sentry drift`.
+# In a real environment this would be the Argo CD / Flux source-of-truth repo.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: prod
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: checkout-api
+          image: registry.internal/checkout-api:2.4.1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-worker
+  namespace: prod
+spec:
+  # Desired state says 3 replicas — live cluster only has 2 (available: 1).
+  # This intentionally demonstrates replica drift + availability gap in the demo.
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: payments-worker
+          image: registry.internal/payments-worker:2.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-detector
+  namespace: prod
+spec:
+  # This deployment exists in Git but was never applied to the live cluster —
+  # demonstrates the "missing from live cluster" drift finding.
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: fraud-detector
+          image: registry.internal/fraud-detector:1.0.0
