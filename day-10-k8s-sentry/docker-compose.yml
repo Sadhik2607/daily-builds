@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  k8s-sentry:
+    build: .
+    image: k8s-sentry:local
+    environment:
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-}
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+      - ./reports:/app/reports
+    command: ["--demo", "scan", "--format", "all", "--output-dir", "/app/reports", "--desired-state", "/app/sample_data/desired_state.yaml"]
