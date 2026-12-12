@@ -1,9 +1,11 @@
 """Environment configuration model shared by tagging, IAM, and cost modules."""
 
-from dataclasses import dataclass, field
+import math
+import re
+from dataclasses import dataclass
 from datetime import date, timedelta
 
-REQUIRED_TAG_KEYS = ["Environment", "Owner", "Project", "ManagedBy", "ExpiryDate"]
+REQUIRED_TAG_KEYS = ["Environment", "Owner", "Project", "ManagedBy", "ExpiryDate", "Cloud", "CloudEnvId"]
 
 VALID_ENVIRONMENTS = ("dev", "qa")
 VALID_CLOUDS = ("aws", "azure")
@@ -17,9 +19,11 @@ class EnvironmentConfig:
     cloud: str                 # "aws" or "azure"
     owner: str                 # PR author / requester, used for tagging + IAM scoping
     project: str = "cloudenv-provisioner"
-    ttl_days: int = 3          # auto-expiry window enforced by teardown workflow
+    ttl_days: int = 3          # expiry metadata only; no TTL reconciler
     cost_threshold_usd: float = 25.0
     region: str = "us-east-1"  # AWS region or Azure location depending on `cloud`
+
+    environment_id: str = "demo"
 
     def __post_init__(self) -> None:
         if self.environment not in VALID_ENVIRONMENTS:
@@ -28,7 +32,9 @@ class EnvironmentConfig:
             raise ValueError(f"cloud must be one of {VALID_CLOUDS}, got {self.cloud!r}")
         if self.ttl_days <= 0:
             raise ValueError("ttl_days must be positive")
-        if self.cost_threshold_usd <= 0:
+        if not re.fullmatch(r"[a-z][a-z0-9-]{1,17}[a-z0-9]", self.environment_id):
+            raise ValueError("invalid environment_id")
+        if not math.isfinite(self.cost_threshold_usd) or self.cost_threshold_usd <= 0:
             raise ValueError("cost_threshold_usd must be positive")
 
     @property

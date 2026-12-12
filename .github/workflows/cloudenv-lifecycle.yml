@@ -1,0 +1,102 @@
+name: CloudEnv sandbox lifecycle
+on:
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Sandbox cloud
+        type: choice
+        options: [aws, azure]
+        required: true
+      operation:
+        description: Apply for an open PR; destroy after closure
+        type: choice
+        options: [apply, destroy]
+        required: true
+      pull_request_number:
+        description: Pull request number
+        type: string
+        required: true
+
+# A PR never runs credentialed code. Opt in from repository Settings first,
+# and configure cloudenv-sandbox's reviewer/deployment branch restrictions.
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: cloudenv-${{ inputs.cloud }}-pr-${{ inputs.pull_request_number }}
+  cancel-in-progress: false
+
+jobs:
+  lifecycle:
+    if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.CLOUDENV_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: cloudenv-sandbox
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      CLOUDENV_CLOUD: ${{ inputs.cloud }}
+      CLOUDENV_OPERATION: ${{ inputs.operation }}
+      CLOUDENV_PR_NUMBER: ${{ inputs.pull_request_number }}
+      TF_IN_AUTOMATION: "true"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify PR state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$CLOUDENV_PR_NUMBER" =~ ^[1-9][0-9]{0,10}$ ]] || { echo "Invalid PR number"; exit 1; }
+          record="$(gh pr view "$CLOUDENV_PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state,author)"
+          pr_state="$(jq -er '.state' <<< "$record")"
+          owner="$(jq -er '.author.login' <<< "$record")"
+          [[ "$owner" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$ ]] || { echo "Invalid PR author"; exit 1; }
+          case "$CLOUDENV_OPERATION:$pr_state" in
+            apply:OPEN|destroy:CLOSED|destroy:MERGED) ;;
+            *) echo "Refusing operation for PR state $pr_state"; exit 1 ;;
+          esac
+          printf 'TF_VAR_owner=%s\n' "$owner" >> "$GITHUB_ENV"
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.11.4"
+          terraform_wrapper: false
+      - name: AWS OIDC
+        if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ vars.CLOUDENV_AWS_DEPLOY_ROLE }}
+          aws-region: ${{ vars.CLOUDENV_AWS_REGION }}
+      - name: Verify expected AWS account
+        if: inputs.cloud == 'aws'
+        env:
+          CLOUDENV_EXPECTED_ACCOUNT: ${{ vars.CLOUDENV_AWS_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          [[ "$CLOUDENV_EXPECTED_ACCOUNT" =~ ^[0-9]{12}$ ]]
+          identity="$(aws sts get-caller-identity --query Account --output text)"
+          [[ "$identity" == "$CLOUDENV_EXPECTED_ACCOUNT" ]] || { echo "Unexpected AWS account"; exit 1; }
+      - name: Run the environment lifecycle
+        working-directory: day-05-cloudenv-provisioner
+        env:
+          CLOUDENV_CONFIRMED: "true"
+          S3_STATE_BUCKET: ${{ vars.CLOUDENV_S3_STATE_BUCKET }}
+          AZURE_STATE_ACCOUNT: ${{ vars.CLOUDENV_AZURE_STATE_ACCOUNT }}
+          AZURE_STATE_CONTAINER: ${{ vars.CLOUDENV_AZURE_STATE_CONTAINER }}
+          TF_VAR_account_id: ${{ vars.CLOUDENV_AWS_ACCOUNT }}
+          TF_VAR_region: ${{ vars.CLOUDENV_AWS_REGION }}
+          TF_VAR_subnet_id: ${{ vars.CLOUDENV_AWS_SUBNET }}
+          ARM_CLIENT_ID: ${{ vars.CLOUDENV_AZURE_CLIENT }}
+          ARM_TENANT_ID: ${{ vars.CLOUDENV_AZURE_TENANT }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.CLOUDENV_AZURE_SUBSCRIPTION }}
+          ARM_USE_OIDC: "true"
+          ARM_USE_AZUREAD: "true"
+          TF_VAR_subscription_id: ${{ vars.CLOUDENV_AZURE_SUBSCRIPTION }}
+          TF_VAR_location: ${{ vars.CLOUDENV_AZURE_LOCATION }}
+          TF_VAR_ssh_public_key: ${{ vars.CLOUDENV_AZURE_SSH_PUBLIC_KEY }}
+          TF_VAR_alert_email: ${{ secrets.CLOUDENV_ALERT_EMAIL }}
+        run: bash scripts/lifecycle.sh

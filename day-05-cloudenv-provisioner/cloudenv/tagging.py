@@ -5,6 +5,8 @@ workflow can all key off of it consistently.
 
 from __future__ import annotations
 
+import json
+
 from .config import REQUIRED_TAG_KEYS, EnvironmentConfig
 
 
@@ -22,6 +24,7 @@ def build_tags(cfg: EnvironmentConfig) -> dict:
         "ManagedBy": "cloudenv-provisioner",
         "ExpiryDate": cfg.expiry_date.isoformat(),
         "Cloud": cfg.cloud,
+        "CloudEnvId": cfg.environment_id,
     }
 
 
@@ -38,8 +41,7 @@ def validate_tags(tags: dict) -> list[str]:
 def is_expired(tags: dict, today_iso: str | None = None) -> bool:
     """Check whether a resource's ExpiryDate tag has passed.
 
-    Used by the teardown workflow as a belt-and-suspenders sweep in addition
-    to the PR-merge trigger, so abandoned environments don't outlive their TTL.
+    Metadata helper only. No scheduled destroy is performed.
     """
     from datetime import date
 
@@ -54,6 +56,6 @@ def terraform_tags_block(tags: dict) -> str:
     """Render tags as an HCL map literal for injection into generated .tfvars."""
     lines = ["{"]
     for key, value in tags.items():
-        lines.append(f'  {key} = "{value}"')
+        lines.append(f"  {json.dumps(key)} = {json.dumps(value)}")
     lines.append("}")
     return "\n".join(lines)

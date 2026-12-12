@@ -6,5 +6,10 @@ generated/
 terraform/**/.terraform/
 terraform/**/*.tfstate
 terraform/**/*.tfstate.backup
-terraform/**/.terraform.lock.hcl
 terraform/**/generated.auto.tfvars.json
+
+# Provider caches and plan/state files are never source artifacts.
+**/.terraform/
+*.tfplan
+*.tfstate
+*.tfstate.*

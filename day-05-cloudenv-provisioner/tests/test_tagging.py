@@ -63,7 +63,7 @@ def test_is_expired_false_when_missing():
 def test_terraform_tags_block_renders_hcl_map():
     block = terraform_tags_block({"Environment": "dev", "Owner": "jsmith"})
     assert block.startswith("{")
-    assert 'Environment = "dev"' in block
+    assert '"Environment" = "dev"' in block
     assert block.endswith("}")
 
 

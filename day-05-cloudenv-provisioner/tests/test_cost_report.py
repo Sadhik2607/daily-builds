@@ -70,3 +70,14 @@ class _FakeCostMgmtClient:
 def test_get_azure_cost_sums_daily_rows():
     total = get_azure_cost(_FakeCostMgmtClient(), scope="/subscriptions/sub/resourceGroups/rg-dev-jsmith")
     assert total == 7.5
+
+
+def test_get_azure_cost_does_not_infer_zero_from_an_empty_query():
+    class EmptyCostMgmtClient:
+        class query:
+            @staticmethod
+            def usage(scope, params):
+                return _FakeQueryResult(rows=[])
+
+    with pytest.raises(ValueError, match="spend is unknown"):
+        get_azure_cost(EmptyCostMgmtClient(), scope="/subscriptions/sub/resourceGroups/rg-dev-pr-10")

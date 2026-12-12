@@ -1,151 +1,45 @@
-## ☁️ CloudEnv Provisioner — Dev/QA Cloud Environment Manager
+# CloudEnv Provisioner
 
-Provisions isolated, auto-expiring Dev/QA environments on **AWS** (EC2, S3, IAM) and **Azure**
-(VM, Storage, custom roles) with **Terraform**, wires their full lifecycle into **GitHub Actions**
-(spin up on PR open, tear down on merge), and enforces resource tagging + environment-scoped
-least-privilege IAM/RBAC on both clouds so a `dev-jsmith` environment can never read or touch
-`qa-anyone-else`'s resources.
+A Terraform design for disposable personal sandbox environments keyed by a GitHub pull request. AWS provisions an EC2 instance, a private artifact bucket and an instance role. Azure provisions a private-address VM, a VNet, a storage account with public network and shared-key access disabled, and an optional resource-group operator role. Both stacks use common ownership tags and opt-in budget notifications.
 
-### What It Does
+**Verification boundary:** the repo contains Terraform and an opt-in lifecycle runner. No AWS or Azure environment was created for this portfolio check; OIDC, IAM/RBAC enforcement, billing notifications and live teardown are not end-to-end verified. Never connect this to an employer or production account.
 
-| Capability | Detail |
-|---|---|
-| Multi-cloud provisioning | Terraform modules for AWS (EC2, S3, IAM, CloudWatch, Budgets) and Azure (VM, Storage, custom role, Monitor budget) |
-| Lifecycle automation | GitHub Actions spin-up on `pull_request: opened`, teardown on `pull_request: closed` (covers merge and abandon) |
-| Cost guardrails | AWS Budgets + CloudWatch billing alarm, Azure Consumption Budget + Monitor action group — both alert at 80% (forecast) and 100% (actual) of a configurable threshold |
-| Tagging enforcement | `cloudenv.tagging` generates and validates a canonical `Environment / Owner / Project / ManagedBy / ExpiryDate / Cloud` tag set, shared by both clouds |
-| Least-privilege IAM | `cloudenv.iam_policy` generates an AWS IAM policy scoped by `aws:RequestTag` conditions and an Azure custom role scoped to a single resource group — no environment can act outside its own tags/scope |
-| CLI | `cloudenv tag / iam / cost / tfvars` — used by a developer locally and by every workflow above |
-
-### Architecture
-
-```
-                    ┌────────────────────────────┐
-                    │   Pull Request opened       │
-                    └──────────────┬───────────────┘
-                                   │
-                    ┌──────────────▼───────────────┐
-                    │  cloudenv CLI (Python)        │
-                    │  tag → iam → tfvars            │
-                    └──────────────┬───────────────┘
-                                   │ generated policies + .tfvars.json
-              ┌────────────────────┼────────────────────┐
-              │                                          │
-   ┌──────────▼──────────┐                  ┌────────────▼───────────┐
-   │ terraform/aws         │                  │ terraform/azure          │
-   │ EC2 · S3 · IAM         │                  │ VM · Storage · Role     │
-   │ Budgets · CloudWatch   │                  │ Consumption Budget      │
-   └──────────┬──────────┘                  └────────────┬───────────┘
-              │                                          │
-              └────────────────────┬────────────────────┘
-                                   │
-                    ┌──────────────▼───────────────┐
-                    │   PR merged / closed          │
-                    │   → teardown.yml destroys      │
-                    │     both clouds                │
-                    └────────────────────────────────┘
-
-           cost-alert.yml (daily, scheduled) ──► AWS Cost Explorer
-                                              └──► Azure Cost Management
-```
-
-### Tag Schema (enforced on every resource, both clouds)
-
-| Key | Example | Purpose |
-|---|---|---|
-| `Environment` | `dev` / `qa` | Drives IAM/RBAC scoping and cost grouping |
-| `Owner` | `jsmith` | The PR author — also scopes IAM/RBAC |
-| `Project` | `cloudenv-provisioner` | Groups cost across environments |
-| `ManagedBy` | `cloudenv-provisioner` | Marks the resource as tool-managed (vs. hand-created) |
-| `ExpiryDate` | `2026-06-20` | TTL backstop — swept by teardown even if the PR-merge trigger is missed |
-| `Cloud` | `aws` / `azure` | Disambiguates resources with the same name across providers |
-
-`cloudenv.tagging.validate_tags()` returns the list of missing required keys — wired into CI as a
-gate so a PR can't introduce an untagged resource.
-
-### Least-Privilege IAM, Concretely
-
-**AWS** — the generated policy only allows EC2/S3/IAM actions when the target resource is being
-created with matching `Environment`/`Owner` request tags, and explicitly **denies** EC2/S3 create
-calls that omit the `Environment` tag entirely:
-
-```json
-{
-  "Effect": "Allow",
-  "Action": ["ec2:RunInstances", "s3:CreateBucket", "..."],
-  "Condition": {
-    "StringEquals": {
-      "aws:RequestTag/Environment": "dev",
-      "aws:RequestTag/Owner": "jsmith"
-    }
-  }
-}
-```
-
-**Azure** — the generated custom role is assignable only at a single resource group's scope
-(`rg-dev-jsmith`), with `Microsoft.Authorization/*` write/delete explicitly excluded so an
-environment's role can never grant or escalate permissions for another environment.
-
-### Quick Start
+## Local checks (no credentials)
 
 ```bash
-git clone https://github.com/Sadhik2607/daily-builds
-cd daily-builds/day-05-cloudenv-provisioner
-pip install -r requirements-dev.txt
-
-# Generate the canonical tag set for a new Dev environment
-python -m cloudenv.cli tag --env dev --owner jsmith --cloud aws
-
-# Generate the scoped IAM policy (AWS) / role definition (Azure)
-python -m cloudenv.cli iam --env dev --owner jsmith --cloud aws   --out ./generated
-python -m cloudenv.cli iam --env dev --owner jsmith --cloud azure --out ./generated
-
-# Generate terraform.tfvars.json from the same inputs
-python -m cloudenv.cli tfvars --env dev --owner jsmith --cloud aws
-
-# Provision (after configuring AWS/Azure credentials — see terraform/<cloud>/variables.tf)
-cd terraform/aws && terraform init && terraform apply
+cd day-05-cloudenv-provisioner
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m cloudenv.cli tag --env dev --owner example --cloud aws --id pr-42
+python -m cloudenv.cli iam --env dev --owner example --cloud aws --id pr-42 \
+  --bucket-arn arn:aws:s3:::example-artifacts
+python -m cloudenv.cli cost --env dev --owner example --cloud aws --amount 26 --threshold 25  # exits 1
+for cloud in aws azure; do
+  terraform -chdir="terraform/$cloud" fmt -check -recursive
+  terraform -chdir="terraform/$cloud" init -backend=false -lockfile=readonly
+  terraform -chdir="terraform/$cloud" validate
+done
 ```
 
-### CLI Reference
+Local tests exercise CLI generation, exact permission scope, cost thresholds and fixture responses. The actual lifecycle script is invoked against a recording fake executable; tests check apply and destroy share a backend key, the destroy plan flag is present only for teardown, and invalid input fails before Terraform. These are tests of the workflow boundary, not live cloud evidence.
 
-```
-Usage: cloudenv [OPTIONS] COMMAND [ARGS]...
+## Lifecycle and cost controls
 
-Commands:
-  tag      Print the canonical tag set for an environment as JSON
-  iam      Generate the least-privilege IAM policy / Azure role definition
-  cost     Evaluate a cost amount against the environment's threshold
-  tfvars   Generate a Terraform .tfvars.json file (vars + tags)
-```
+- The root `cloudenv-ci.yml` workflow checks PRs without cloud credentials. The root `cloudenv-lifecycle.yml` is **off by default**. It never checks out a PR head under cloud credentials. An authorized maintainer can dispatch apply for an open PR and destroy for a closed/merged PR, using code from the default branch and the protected `cloudenv-sandbox` environment. PR open/close alone does not trigger billable operations.
+- Both operations use `cloudenv/<repository>/pr-<number>.tfstate` in the relevant cloud's remote backend. AWS uses S3 lockfiles; Azure uses blob leases. Backend and role bootstrap are deliberately out of scope. ExpiryDate is descriptive metadata only; do not rely on it to shut anything down. Run destroy after the PR closes, and separately verify inventory and billing. State/lock infrastructure persists independently.
+- EC2 has no inbound security-group rules or public IP, requires IMDSv2, and uses encrypted root storage. Its role can list only its own bucket and get/put objects in that bucket. Azure has no public NIC or custom inbound SSH allowance; its VNet and NSG use Azure defaults otherwise. VM access and private Azure blob connectivity are not configured by this project; add a separately reviewed path if needed. The optional Entra operator role cannot grant roles or retrieve storage keys.
+- AWS Budgets filters on the `CloudEnvId` cost-allocation tag (activate it separately; use a dedicated personal sandbox so another repository cannot reuse the same tag value). The Azure Consumption budget is resource-group scoped. Setting an alert email opts into 80% forecast and 100% actual thresholds, subject to provider support and billing lag. Budgets notify; they do not cap or stop spend. Prior estimated USD values cannot be compared to non-USD Azure billing data without conversion.
+- Only disposable artifacts may be stored in the AWS bucket: it is configured to delete all object versions during teardown. Do not put state or backups in it. An Azure resource group is similarly project-owned, not a place for shared resources.
 
-### GitHub Actions
+## Prerequisites before any real deployment
 
-| Workflow | Trigger | Does |
-|---|---|---|
-| `spin-up.yml` | `pull_request: opened, reopened` | Generates tags/IAM via the CLI, `terraform apply` on AWS and Azure in parallel, comments on the PR |
-| `teardown.yml` | `pull_request: closed` | `terraform destroy` on both clouds — runs whether the PR was merged or just closed |
-| `cost-alert.yml` | Daily schedule + manual dispatch | Pulls live AWS Cost Explorer and Azure Cost Management data, fails the run if any environment is over threshold |
-| `ci.yml` | Push/PR touching this folder | pytest + coverage, `terraform fmt`/`validate` for both clouds, Docker build smoke test |
+1. Explicitly approve cloud spend in a personal account and check compute, storage, budget and state fees. Configure the `cloudenv-sandbox` environment to accept only the default branch and require reviewers. Set the repository variable `CLOUDENV_DEPLOY_ENABLED=true` **only after** putting these controls in place. Restrict AWS/Azure workload identity federation to the intended repository and environment; only this workflow should request OIDC there.
+2. AWS: bootstrap a separate encrypted versioned state bucket and narrowly scoped deployment IAM role including the intended state-key prefix and its lockfiles. Set `CLOUDENV_AWS_DEPLOY_ROLE`, `CLOUDENV_AWS_ACCOUNT`, `CLOUDENV_AWS_REGION`, `CLOUDENV_AWS_SUBNET`, `CLOUDENV_S3_STATE_BUCKET`. Use a private sandbox subnet and keep the state bucket in that region. The workflow and provider each check the expected AWS account.
+3. Azure: bootstrap an encrypted state account/container and grant the deployment identity scoped blob access to it. Register required providers separately. Set `CLOUDENV_AZURE_CLIENT`, `CLOUDENV_AZURE_TENANT`, `CLOUDENV_AZURE_SUBSCRIPTION`, `CLOUDENV_AZURE_LOCATION`, `CLOUDENV_AZURE_SSH_PUBLIC_KEY`, `CLOUDENV_AZURE_STATE_ACCOUNT`, `CLOUDENV_AZURE_STATE_CONTAINER`. Ensure the state account is reachable from the approved runner. Do not provide a private SSH key. A cloud administrator must review exact deployment permissions against the plan; the workload role does not grant deployment access.
+4. Optionally set the protected `CLOUDENV_ALERT_EMAIL` secret for cloud-native budgets. Dispatch the workflow for one cloud and one PR. Review account, tags, firewall and plan; verify quota and resources after apply. After PR closure, manually dispatch destroy using the same PR number and check the cloud inventory/state. If a PR closes before an apply finishes, dispatch destroy only after apply has settled. No remote apply/destroy is needed to reproduce local tests.
 
-Authentication uses OIDC federation (`aws-actions/configure-aws-credentials`, `azure/login`) —
-no long-lived cloud keys stored as repository secrets.
+Sources: [Terraform S3 state](https://developer.hashicorp.com/terraform/language/backend/s3), [AzureRM state](https://developer.hashicorp.com/terraform/language/backend/azurerm), [secure GitHub Actions usage](https://docs.github.com/en/actions/reference/security/secure-use).
 
-### Tests
-
-```bash
-python -m pytest -v --cov=cloudenv
-```
-
-27 tests covering tag generation/validation, expiry logic, AWS policy/Azure role scoping
-(including the "no wildcard IAM admin" and "no cross-environment access" assertions), and cost
-threshold evaluation against mocked Cost Explorer / Cost Management responses.
-
-### Stack
-
-Terraform (AWS + Azure providers) · Python 3.11 · boto3 · Azure SDK (`azure-identity`,
-`azure-mgmt-costmanagement`) · Click · pytest · GitHub Actions (OIDC) · Docker
-
-### License
-
-MIT
+License: MIT (as declared by this project).

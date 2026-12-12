@@ -19,17 +19,7 @@ resource "azurerm_network_security_group" "env" {
   resource_group_name = azurerm_resource_group.env.name
   tags                = local.common_tags
 
-  security_rule {
-    name                       = "AllowSSHFromVPN"
-    priority                   = 100
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "22"
-    source_address_prefix      = "10.0.0.0/8"
-    destination_address_prefix = "*"
-  }
+
 }
 
 resource "azurerm_network_interface" "env" {
@@ -46,6 +36,6 @@ resource "azurerm_network_interface" "env" {
 }
 
 resource "azurerm_network_interface_security_group_association" "env" {
-  network_interface_id     = azurerm_network_interface.env.id
+  network_interface_id      = azurerm_network_interface.env.id
   network_security_group_id = azurerm_network_security_group.env.id
 }

@@ -1,7 +1,7 @@
 """Cost threshold checks backed by AWS Cost Explorer and Azure Cost
 Management. Both `get_*_cost` functions accept an injected client so they're
-unit-testable without real cloud credentials; the CLI wires up boto3 / the
-Azure SDK at runtime.
+unit-testable without real cloud credentials. The CLI checks a provided
+number only; Terraform provisions native alert rules when opted in.
 """
 
 from __future__ import annotations
@@ -77,7 +77,9 @@ def get_azure_cost(cost_mgmt_client, scope: str, days_back: int = 7) -> float:
             },
         },
     )
-    rows = getattr(result, "rows", None) or result.get("rows", [])
+    rows = result.get("rows") if isinstance(result, dict) else getattr(result, "rows", None)
+    if not rows:
+        raise ValueError("Azure Cost Management returned no rows; spend is unknown")
     return round(sum(float(row[0]) for row in rows), 2)
 
 

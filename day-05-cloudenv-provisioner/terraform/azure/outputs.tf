@@ -11,9 +11,9 @@ output "storage_account_name" {
 }
 
 output "role_definition_id" {
-  value = azurerm_role_definition.env_role.role_definition_resource_id
+  value = try(azurerm_role_definition.env_role[0].role_definition_resource_id, null)
 }
 
 output "cost_action_group_id" {
-  value = azurerm_monitor_action_group.cost_alerts.id
+  value = try(azurerm_monitor_action_group.cost_alerts[0].id, null)
 }

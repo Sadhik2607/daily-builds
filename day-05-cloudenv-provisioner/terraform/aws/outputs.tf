@@ -10,6 +10,6 @@ output "role_arn" {
   value = aws_iam_role.env_role.arn
 }
 
-output "cost_alert_topic_arn" {
-  value = aws_sns_topic.cost_alerts.arn
+output "cost_budget_name" {
+  value = try(aws_budgets_budget.env_cost_threshold[0].name, null)
 }
